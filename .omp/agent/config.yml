@@ -1,0 +1,6 @@
+setupVersion: 3
+enabledModels:
+  - "cortecs/*"
+  - "openrouter/anthropic/*"
+  - "openai-codex/gpt-*"
+
