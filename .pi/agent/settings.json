@@ -1,0 +1,4 @@
+{
+  "enabledModels": ["openai/*", "openrouter/*", "cortecs/*"]
+}
+
