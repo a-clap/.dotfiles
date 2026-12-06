@@ -1,8 +1,20 @@
 {
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "lastChangelogVersion": "1.8.0",
   "enabledModels": [
     "openai-codex/*",
     "openrouter/*",
     "cortecs/*"
   ],
-  "lastChangelogVersion": "1.8.0"
+  "defaultProjectTrust": "ask",
+  "defaultTools": [
+    "+grep",
+    "+find",
+    "+ls",
+    "+codemode",
+    "+tool_search"
+  ],
+  "packages": [
+    "npm:pi-mcp-adapter"
+  ]
 }
