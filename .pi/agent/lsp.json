@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "pyright": {
+      "install": {
+        "type": "system",
+        "command": [
+          "/home/aclap/.local/share/nvim/mason/bin/pyright-langserver",
+          "--stdio"
+        ]
+      }
+    }
+  }
+}

@@ -24,5 +24,14 @@
     "npm:@juicesharp/rpiv-todo",
     "npm:pi-lens",
     "npm:@plannotator/pi-extension"
-  ]
+  ],
+  "extensions": [
+    "-builtin:mcp"
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3"
+  }
 }
