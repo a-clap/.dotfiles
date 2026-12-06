@@ -1,3 +1,8 @@
 {
-  "enabledModels": ["openai-codex/*", "openrouter/*", "cortecs/*"]
+  "enabledModels": [
+    "openai-codex/*",
+    "openrouter/*",
+    "cortecs/*"
+  ],
+  "lastChangelogVersion": "1.8.0"
 }
