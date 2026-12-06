@@ -4,8 +4,23 @@
       "install": {
         "type": "system",
         "command": [
-          "/home/aclap/.local/share/nvim/mason/bin/pyright-langserver",
+          "~/.local/share/nvim/mason/bin/pyright-langserver",
           "--stdio"
+        ]
+      }
+    },
+    "clangd": {
+      "install": {
+        "type": "system",
+        "command": [
+          "~/.local/share/nvim/mason/bin/clangd",
+          "--j=8",
+          "--background-index",
+          "--clang-tidy",
+          "--header-insertion=iwyu",
+          "--completion-style=detailed",
+          "--malloc-trim",
+          "--pch-storage=memory"
         ]
       }
     }
