@@ -1,0 +1,9 @@
+{
+  "providers": {
+    "cortecs": {
+      "baseUrl": "https://api.cortecs.ai/v1",
+      "api": "openai-responses",
+      "apiKey": "$CORTECS_API_KEY"
+    }
+  }
+}
