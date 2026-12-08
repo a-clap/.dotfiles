@@ -1,6 +1,56 @@
 setupVersion: 3
-enabledModels:
-  - "cortecs/*"
-  - "openrouter/anthropic/*"
-  - "openai-codex/gpt-*"
 
+modelRoles:
+  default: cortecs/glm-5.3 # główna robota
+  smol: cortecs/glm-5.3-flash # tani fan-out subagentów
+  task: cortecs/glm-5.3 # workery wykonują zadania
+  commit: cortecs/glm-5.3-flash # changelogi/komunikaty commitów
+  tiny: cortecs/glm-5.3-flash # utility (tytuły sesji, cache warming)
+  plan: cortecs/glm-5.3 # planowanie = jakość
+
+# Izolacja discovery: omp czyta wyłącznie własne pliki (.omp/, ~/.omp/agent)
+# oraz uniwersalny standard AGENTS.md (agents-md celowo włączony).
+# Wyłączenie providera ucina też jego MCP/komendy/skille/hooki, nie tylko pliki.
+disabledProviders:
+  - claude # .claude/
+  - claude-md # samodzielny CLAUDE.md
+  - codex # .codex/
+  - opencode # opencode.json / .opencode/
+  - agents # .agents/
+  - mcp-json # .mcp.json
+
+compaction:
+  thresholdPercent: 40
+
+tools:
+  commands: true
+  approvalMode: write
+  approval:
+    read: allow
+    grep: allow
+    glob: allow
+    find: allow
+    ast_grep: allow
+    web_search: allow
+    lsp: allow
+
+bash:
+  patterns:
+    # DENY — nieodwracalne kasowanie plików krytycznych projektu.
+    # Sprawdzane per-segment przed promptem; "rm -rf .git" czy "foo && rm -rf .git" nie przejdą.
+    - match: "rm *.git*"
+      approval: deny
+    - match: "rm *.envrc*"
+      approval: deny
+    - match: "git clean*"
+      approval: deny
+    # ALLOW — read-only git (bez łańcuchów, całe komendy)
+    - match: "git status*"
+      approval: allow
+    - match: "git log*"
+      approval: allow
+    - match: "git diff*"
+      approval: allow
+    - match: "git show*"
+      approval: allow
+hideThinkingBlock: true
