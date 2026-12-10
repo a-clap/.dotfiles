@@ -1,8 +1,3 @@
-# Custom provider: Cortecs (OpenAI-compatible gateway)
-# apiKey = nazwa zmiennej środowiskowej, klucz nie jest zapisany na twardo
-#
-# contextWindow celowo 128K, nie realne 1M z API: glm-5.3 degraduje na długim
-# kontekście; kompakt (60%) liczy się od zadeklarowanego okna.
 providers:
   cortecs:
     baseUrl: https://api.cortecs.ai/v1

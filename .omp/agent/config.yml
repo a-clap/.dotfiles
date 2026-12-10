@@ -1,23 +1,29 @@
 setupVersion: 3
 
-modelRoles:
-  default: cortecs/glm-5.3 # główna robota
-  smol: cortecs/glm-5.3-flash # tani fan-out subagentów
-  task: cortecs/glm-5.3 # workery wykonują zadania
-  commit: cortecs/glm-5.3-flash # changelogi/komunikaty commitów
-  tiny: cortecs/glm-5.3-flash # utility (tytuły sesji, cache warming)
-  plan: cortecs/glm-5.3 # planowanie = jakość
+retry:
+  fallbackChains:
+    default:
+      - openai-codex/gpt-6-luna
 
-# Izolacja discovery: omp czyta wyłącznie własne pliki (.omp/, ~/.omp/agent)
-# oraz uniwersalny standard AGENTS.md (agents-md celowo włączony).
-# Wyłączenie providera ucina też jego MCP/komendy/skille/hooki, nie tylko pliki.
+modelRoles:
+  tiny: cortecs/glm-5.3-flash:medium
+  commit: cortecs/glm-5.3-flash:medium
+
+  smol: cortecs/glm-5.3-flash:high
+  task: cortecs/glm-5.3-flash:high
+
+  plan: openai-codex/gpt-6-luna:high
+  default: openai-codex/gpt-6-luna:high
+
+  slow: openai-codex/gpt-6-luna:max
+
 disabledProviders:
-  - claude # .claude/
-  - claude-md # samodzielny CLAUDE.md
-  - codex # .codex/
-  - opencode # opencode.json / .opencode/
-  - agents # .agents/
-  - mcp-json # .mcp.json
+  - claude
+  - claude-md
+  - codex
+  - opencode
+  - agents
+  - mcp-json
 
 compaction:
   thresholdPercent: 40
@@ -36,15 +42,12 @@ tools:
 
 bash:
   patterns:
-    # DENY — nieodwracalne kasowanie plików krytycznych projektu.
-    # Sprawdzane per-segment przed promptem; "rm -rf .git" czy "foo && rm -rf .git" nie przejdą.
     - match: "rm *.git*"
       approval: deny
     - match: "rm *.envrc*"
       approval: deny
     - match: "git clean*"
       approval: deny
-    # ALLOW — read-only git (bez łańcuchów, całe komendy)
     - match: "git status*"
       approval: allow
     - match: "git log*"
@@ -53,4 +56,17 @@ bash:
       approval: allow
     - match: "git show*"
       approval: allow
+
 hideThinkingBlock: true
+personality: pragmatic
+
+error:
+  notify: on
+
+memory:
+  backend: local
+
+lsp:
+  formatOnWrite: true
+  diagnosticsOnEdit: true
+
