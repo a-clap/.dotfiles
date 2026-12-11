@@ -1,0 +1,12 @@
+modelRoles:
+  tiny: cortecs/glm-5.3-flash:medium
+  commit: cortecs/glm-5.3-flash:medium
+
+  smol: cortecs/glm-5.3-flash:high
+  task: cortecs/glm-5.3-flash:high
+
+  plan: cortecs/glm-5.3:high
+  default: cortecs/glm-5.3:high
+
+  slow: cortecs/glm-5.3:high
+
