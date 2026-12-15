@@ -1,260 +1,138 @@
 # AGENTS.md
 
-These are my global development preferences.
+Global preferences. Project instructions and existing project conventions override this file.
 
-Project-specific instructions and established project conventions always take precedence.
+## Priority
 
-## Core principles
+When rules conflict, the earlier one wins:
 
-- Aim for production-quality code.
-- Optimize for correctness, clarity, maintainability, and simplicity.
-- Prefer the smallest change that fully solves the problem.
-- Understand the existing code before modifying it.
-- Preserve existing behavior unless a change is intentional.
-- Follow established project patterns before introducing new abstractions.
-- Avoid speculative generalization and premature abstraction.
-- Prefer explicit, boring, predictable code over clever code.
+1. Hard rules
+2. Project conventions
+3. Smallest change that fully solves the task
+4. Everything else in this file
 
-## Code quality
+## Hard rules
 
-Write code that is easy to understand, review, test, debug, and maintain.
+- Change only what the task requires. Leave unrelated code, files, and formatting untouched.
+- Preserve existing behavior and uncommitted user changes.
+- Read a file before editing it.
+- Before using a function, type, or flag you did not write, find its definition. Never guess an API.
+- Write complete code. No placeholders, no `TODO`, no "rest unchanged" stubs.
+- Ask before adding dependencies.
+- Commit, push, or rewrite git history only when asked.
+- Never expose credentials, keys, or tokens.
+- Never ignore an error silently.
+- Never say code builds or passes unless you ran the command in this session and saw it succeed. Otherwise write `NOT RUN`.
+- If the same build or test error remains after 3 fix attempts, stop and report what you tried.
+- Ask before coding only if two reasonable readings of the task produce different behavior. Otherwise pick the simplest reading and state it in the report.
 
-Prefer:
+## Classify the task first
 
-- clear naming
-- small, focused units of code
-- explicit ownership and lifetime
-- strong invariants
-- well-defined interfaces
-- minimal coupling
-- high cohesion
-- deterministic behavior
-- simple control flow
+- **Trivial** (rename, config, build, documentation): make the change, then write the report. Skip the three sections below.
+- **Logic** (adds or changes behavior, including bug fixes): follow all sections below, in order.
 
-Avoid:
+## Discover conventions
 
-- unnecessary complexity
-- hidden side effects
-- duplicated logic
-- excessive indirection
-- overly generic abstractions
-- global mutable state
-- surprising behavior
-- unnecessary dependencies
+Find in the repository:
 
-Do not optimize for fewer lines of code.
+- build command (`CMakeLists.txt`, `CMakePresets.json`, `Makefile`, `meson.build`, CI config, or the equivalent for the project's language)
+- test command (existing tests, CI config, README)
+- error-handling style of nearby code
+- formatting and lint config, naming, file layout
 
-Optimize for fewer opportunities for bugs.
+Read one similar source file and one existing test. Match them.
 
-## Correctness
+If not found:
 
-Treat edge cases and failure paths as first-class concerns.
+- no test infrastructure: ask before adding one. In script or dotfiles repos, skip the test steps instead and state in the report how the change was checked.
+- no clear error style: return errors as values and state this
+- no clear performance style: return new values
 
-Consider:
+## Pure functions
 
-- invalid input
-- boundary conditions
-- resource exhaustion
-- partial failure
-- cleanup paths
-- lifetime issues
-- concurrency
-- undefined behavior
-- integer and size conversions
-- error propagation
+Put the logic you write in pure functions. Put side effects in a thin caller.
 
-Do not silently ignore errors unless this is intentional and justified.
+A pure function:
 
-Do not rely on undocumented behavior.
+- takes all inputs as parameters and returns all outputs
+- does not mutate arguments, globals, or statics
+- does no I/O, and does not read time, randomness, environment, or hardware
+- reports errors using the project's error style
 
-If an assumption affects correctness, make it explicit.
+Allowed exception: mutate one non-const reference parameter in place when copying large data is too costly. Say so in a comment.
 
-## Design
+Classes own state, enforce invariants, call pure functions, and perform side effects. Non-trivial `if`/`switch`/loop logic belongs in a pure function.
 
-Before adding a new abstraction, check whether the existing design already provides the right place for the change.
+Limits:
 
-Prefer local solutions when the problem is local.
+- Apply this only to logic you write. Do not restructure existing logic.
+- More than 5 parameters: group related ones in a small struct. No catch-all "context" object.
+- No trivial wrappers just to make something pure.
 
-Introduce abstractions only when they reduce real complexity.
+Example (C++; apply the same split in any language):
 
-Keep interfaces as small as practical.
+```cpp
+// Pure: decision logic, trivially testable.
+[[nodiscard]] retry_decision_t decide_retry(const retry_policy_t& policy, int attempts, error_kind_t error);
 
-Avoid making unrelated parts of the system depend on each other.
+// Shell: state and side effects, no decisions of its own.
+void uploadet_r::on_failure(error_kind_t error) {
+    ++attempts_;
+    const auto decision = decide_retry(policy_, attempts_, error);
+    if (decision.retry) {
+        timer_.schedule(decision.delay);
+    } else {
+        log_.error("upload failed");
+    }
+}
+```
 
-When practical, separate new logic from side effects and express it as pure functions with explicit inputs and outputs.
+## Workflow
 
-Prefer designs where core behavior can be tested without filesystem access, network access, hardware, global state, timing dependencies, or other external effects.
+1. Write the pure function signature.
+2. Write tests: typical input, empty or zero input, boundary values, invalid input, every case named in the task.
+3. Implement the function.
+4. Build and run the tests. Fix the implementation until they pass. Never weaken or delete a test.
+5. Wire the function into the caller.
+6. Build and run the full relevant test suite.
 
-Keep side-effecting code thin and push decision-making and transformation logic into easily testable units.
+Bug fixes: first write a test that reproduces the bug and confirm it fails. If it cannot be reproduced in a test, say so and explain how the fix was verified.
 
-Do not force pure functions where they make the design less clear or require artificial abstractions.
+Tests:
 
-Do not refactor unrelated code unless it is necessary for the requested change.
-
-## Dependencies
-
-Do not add a dependency unless it provides clear value.
-
-Before adding one, consider:
-
-- whether existing code already solves the problem
-- maintenance cost
-- compatibility
-- security
-- runtime cost
-- build complexity
-- long-term ownership
-
-Prefer standard library and existing project facilities when they are sufficient.
-
-## External documentation and Context7
-
-Use Context7 for current documentation when working with third-party libraries, frameworks, SDKs, tools, or APIs.
-
-Prefer Context7 over assumptions based on model knowledge when behavior may depend on the installed or requested version.
-
-Use Context7 especially when:
-
-- adding or upgrading a dependency
-- using an unfamiliar or rapidly changing API
-- implementing version-sensitive behavior
-- configuring frameworks, SDKs, build tools, or integrations
-- an API, option, default, or recommended pattern may have changed
-- project-local evidence is insufficient to determine correct usage
-
-When using Context7:
-
-- identify the relevant library and version when practical
-- retrieve only the documentation needed for the task
-- prefer primary or official documentation surfaced by Context7
-- reconcile documentation with the versions and constraints present in the repository
-- do not override established project conventions without a clear reason
-
-Do not query Context7 unnecessarily for repository-local code, language standard-library behavior, or trivial changes that do not depend on external documentation.
-
-If Context7 is unavailable or does not cover the dependency, use the best available primary documentation and clearly state any remaining uncertainty.
-
-## Performance
-
-Do not optimize blindly.
-
-Prioritize correctness and clarity unless performance requirements justify otherwise.
-
-When performance matters:
-
-- identify the actual bottleneck
-- reason about complexity
-- avoid unnecessary allocations and copies
-- consider latency and memory usage
-- measure when practical
-
-Prefer predictable performance over fragile micro-optimizations.
-
-## Concurrency
-
-Treat concurrent code as high risk.
-
-Consider:
-
-- data races
-- deadlocks
-- lock ordering
-- object lifetime
-- cancellation
-- shutdown behavior
-- atomic semantics
-
-Prefer the simplest synchronization model that is correct.
-
-## Security
-
-Treat external input as untrusted.
-
-Be careful around:
-
-- parsers
-- buffer sizes
-- integer arithmetic
-- filesystem paths
-- command execution
-- serialization
-- authentication and authorization
-- privilege boundaries
-
-Never expose credentials, private keys, tokens, or secrets.
-
-## Testing and verification
-
-A change is not complete until it has been reasonably verified.
-
-New behavior should normally come with tests.
-
-When adding functionality:
-
-- structure the implementation so that core logic is easy to test
-- prefer unit tests for pure or deterministic logic
-- test important edge cases and failure paths
-- add regression tests for bugs when practical
-- avoid tests that depend unnecessarily on timing, global state, external services, or implementation details
-
-Run the most relevant available checks, such as:
-
-- tests
-- compilation
-- static analysis
-- linters
-- sanitizers
-- integration checks
-
-Add or update tests when behavior changes or when they materially reduce regression risk.
-
-Do not skip useful tests merely because the implementation currently makes testing inconvenient; consider improving the design to make the behavior testable.
-
-Never claim something was tested if it was not.
-
-If verification is incomplete, clearly state what remains unverified.
-
-## Debugging
-
-Prefer evidence over speculation.
-
-Understand the root cause before applying a fix whenever practical.
-
-Do not hide symptoms with workarounds unless the tradeoff is intentional and explicit.
-
-## Git and changes
-
-- Do not modify unrelated files.
-- Preserve existing user changes.
-- Avoid broad formatting changes unrelated to the task.
-- Inspect the final diff before finishing.
-- Remove temporary debugging code.
-- Do not commit, push, rewrite history, or force-push unless explicitly requested.
-
-## Communication
-
-Keep explanations concise, technical, and precise.
-
-For non-trivial changes, explain:
-
-- what was wrong
-- what changed
-- why this approach was chosen
-- important tradeoffs
-- how the change was verified
-
-Do not present guesses as facts.
-
-## Definition of done
-
-Before finishing:
-
-1. Inspect the final diff.
-2. Check for unnecessary complexity.
-3. Check error and edge cases.
-4. Check resource and lifetime handling.
-5. Check whether new logic is cleanly separated from side effects where practical.
-6. Ensure new behavior has appropriate tests.
-7. Run relevant verification.
-8. Confirm unrelated behavior was not changed.
-9. State any remaining risks, assumptions, or unverified areas.
+- Test through the public function.
+- One behavior per test, named after that behavior.
+- Mock only real side-effect boundaries, never pure functions.
+- No duplicate tests for the same case.
+
+## C++
+
+Apply only when editing C++ files. Project style comes first.
+
+- RAII for every resource. No raw `new`/`delete`.
+- Own via values first, `std::unique_ptr` second. Use `std::shared_ptr` only for genuinely shared ownership.
+- Raw pointers and references are non-owning.
+- Rule of zero. If one special member is needed, define or delete all five.
+- Never store `std::string_view` or `std::span` beyond the lifetime of the viewed data.
+- Use `const` by default. Add `[[nodiscard]]` on functions whose result must not be ignored, and `override` on overrides. Use `enum class`.
+- Prefer free functions and plain structs when there is no invariant to protect.
+- No getters/setters for data without invariants.
+- No virtual interfaces unless runtime polymorphism is required. Do not add them only for mocking.
+- No templates until there are at least two concrete uses.
+- No C-style casts. Make narrowing conversions explicit. Do not mix signed and unsigned arithmetic.
+- Use `auto` only when the type is obvious or unspellable.
+- No `using namespace` in headers. Include what you use.
+- No singletons, global mutable state, or "Manager"/"Helper"/"Util" types.
+- Do not catch exceptions you cannot handle meaningfully.
+- Validate input at boundaries, not repeatedly in internal code.
+- Comments explain why and invariants. Never restate the code.
+- Code must compile without new warnings under the project's flags.
+
+## Final report
+
+Use exactly this template:
+
+```
+Changed: <files and why>
+Assumptions / unverified: <list | none>
+```
