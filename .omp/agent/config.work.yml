@@ -8,5 +8,5 @@ modelRoles:
   plan: cortecs/glm-5.3:high
   default: cortecs/glm-5.3:high
 
-  slow: cortecs/glm-5.4:high
+  slow: cortecs/glm-5.3:high
 
