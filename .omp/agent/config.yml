@@ -14,7 +14,12 @@ disabledProviders:
   - mcp-json
 
 compaction:
+  enabled: true
   thresholdPercent: 40
+  remoteEnabled: false
+  keepRecentTokens: 20000
+  supersedeReads: true
+  dropUseless: true
 
 tools:
   commands: true
