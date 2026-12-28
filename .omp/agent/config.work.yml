@@ -1,12 +1,36 @@
+defaultThinkingLevel: medium
+
 modelRoles:
-  tiny: cortecs/glm-5.3-flash:medium
-  commit: cortecs/glm-5.3-flash:medium
+  default: cortecs/minimax-m3.1-flash:medium
+  task: cortecs/minimax-m3.1-flash:medium
+  smol: cortecs/glm-5.3-flash:low
+  tiny: cortecs/glm-5.3-flash:off
+  plan: cortecs/deepseek-v4-pro-0813:high
+  slow: cortecs/deepseek-v4-pro-0813:high
+  commit: cortecs/glm-5.3-flash:off
 
-  smol: cortecs/glm-5.3-flash:high
-  task: cortecs/glm-5.3-flash:high
+modelPresets:
+  daily:
+    defaultThinkingLevel: medium
+    modelRoles:
+      default: cortecs/minimax-m3.1-flash:medium
+      task: cortecs/minimax-m3.1-flash:medium
+      smol: cortecs/glm-5.3-flash:low
+      plan: cortecs/deepseek-v4-pro-0813:high
 
-  plan: cortecs/glm-5.3:high
-  default: cortecs/glm-5.3:high
+  workhorse:
+    defaultThinkingLevel: high
+    modelRoles:
+      default: cortecs/deepseek-v4-pro-0813:high
+      task: cortecs/minimax-m3.1-flash:medium
+      smol: cortecs/glm-5.3-flash:low
+      plan: cortecs/kimi-k3.1-pro:high
 
-  slow: cortecs/glm-5.3:high
+  architect:
+    defaultThinkingLevel: high
+    modelRoles:
+      default: cortecs/kimi-k3.1-pro:high
+      task: cortecs/deepseek-v4-pro-0813:high
+      smol: cortecs/minimax-m3.1-flash:low
+      plan: cortecs/kimi-k3.1-pro:xhigh
 
