@@ -110,3 +110,95 @@ fi
 
 ZSHRC_LOCAL=$HOME/.zshrc.local
 [[ -e $ZSHRC_LOCAL ]] && . "$ZSHRC_LOCAL"
+
+omp() {
+  local cwd=${PWD:A}
+  local home=${HOME:A}
+
+  # Safety check: refuse to mount $HOME, an ancestor of it, or /
+  if [[ "$cwd" == "/" || "$cwd" == "$home" || "$home" == "$cwd"/* ]]; then
+    echo "Refusing to run sandboxed omp directly in $PWD. cd into a project directory first." >&2
+    return 1
+  fi
+
+  local real_omp
+  real_omp=$(whence -p omp)
+  if [[ -z "$real_omp" ]]; then
+    echo "omp binary not found in PATH" >&2
+    return 127
+  fi
+
+  mkdir -p "$HOME/.omp"
+
+  local args=(
+    --unshare-pid
+    --die-with-parent
+    --proc /proc
+    --dev /dev
+    --tmpfs /tmp
+    --tmpfs "$HOME"
+    --ro-bind /usr /usr
+    --ro-bind /etc /etc
+    --ro-bind-try /bin /bin
+    --ro-bind-try /lib /lib
+    --ro-bind-try /lib64 /lib64
+    --ro-bind-try "$HOME/.local/bin" "$HOME/.local/bin"
+    --ro-bind-try "$HOME/.bun" "$HOME/.bun"
+    --ro-bind-try "$HOME/.cargo" "$HOME/.cargo"
+    --ro-bind-try "$HOME/.nvm" "$HOME/.nvm"
+    --bind "$HOME/.omp" "$HOME/.omp"
+    --bind "$PWD" "$PWD"
+    --chdir "$PWD"
+    --clearenv
+    --setenv PATH "$PATH"
+    --setenv HOME "$HOME"
+    --setenv TERM "$TERM"
+    --setenv USER "$USER"
+  )
+
+  # Mount the resolved targets of symlinks in ~/.omp, never their parent directories
+  local link target
+  local -U extra_dirs=()
+  for link in "$HOME/.omp" "$HOME/.omp"/**/*(@N); do
+    [[ -L "$link" ]] || continue
+    target=${link:A}
+    [[ -e "$target" ]] || continue
+    case "$target" in
+      /|/usr|/usr/*|/etc|/etc/*|/bin|/bin/*|/lib|/lib/*|/lib64|/lib64/*|\
+      /proc|/proc/*|/dev|/dev/*|/sys|/sys/*|/run|/run/*)
+        continue
+        ;;
+    esac
+    [[ "$home" == "$target" || "$home" == "$target"/* ]] && continue
+    [[ "$target" == "$HOME/.omp" || "$target" == "$HOME/.omp"/* ]] && continue
+    extra_dirs+=("$target")
+  done
+
+  for target in "${extra_dirs[@]}"; do
+    args+=(--bind "$target" "$target")
+  done
+
+  # Pass through variables from OMP_PASSTHROUGH_ENV and OMP_PROJECT_ENV
+  local -a incoming_env=()
+  local -U env_vars=()
+  if (( ${+OMP_PASSTHROUGH_ENV} )); then
+    incoming_env+=("${OMP_PASSTHROUGH_ENV[@]}")
+  fi
+  if (( ${+OMP_PROJECT_ENV} )); then
+    if [[ "${(t)OMP_PROJECT_ENV}" == *array* ]]; then
+      incoming_env+=("${OMP_PROJECT_ENV[@]}")
+    else
+      incoming_env+=(${=OMP_PROJECT_ENV})
+    fi
+  fi
+  env_vars=("${incoming_env[@]}")
+
+  local var
+  for var in "${env_vars[@]}"; do
+    if [[ -n "${(P)var-}" ]]; then
+      args+=(--setenv "$var" "${(P)var}")
+    fi
+  done
+
+  bwrap "${args[@]}" "$real_omp" "$@"
+}
