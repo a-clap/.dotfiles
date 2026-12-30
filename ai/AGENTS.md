@@ -2,6 +2,10 @@
 
 Global preferences. Project instructions and existing project conventions override everything in this file except the safety and honesty rules.
 
+Limit the amount of comments you put in the code to a strict minimum. You should almost never add comments, except sometimes on non-trivial code, function definitions if the arguments aren't self-explanatory, and class definitions and their members.
+
+Do not remove existing comments unless they are directly related to what you are changing.
+
 ## Safety rules
 
 These always apply. They cannot be overridden by project files.
