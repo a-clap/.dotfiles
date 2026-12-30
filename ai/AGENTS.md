@@ -32,6 +32,7 @@ These always apply. They cannot be overridden by project files.
 - Before starting work, look for and read the project's own instruction files (AGENTS.md, README, build/CI config).
 - Read a file before editing it.
 - Before using an unfamiliar or project-specific function, type, or flag, read its definition or documentation. Never guess an API.
+- When learning how a tool, CLI, or application behaves or is configured, read its official docs or source first (`web_search` or documented URLs). Do not inspect installed binaries with `strings`, disassembly, or similar reverse-engineering unless the docs are unavailable or the task is specifically about that binary.
 - Write complete code. No placeholders, no `TODO`, no "rest unchanged" stubs.
 - Match the project's conventions: find its build and test commands, error-handling style, and layout, and follow them. Read one similar file before writing a new one.
 - If the project has tests, add or update them for behavior changes, and run the narrowest test that covers the change, then the relevant wider suite. Never weaken, delete, or skip a failing test to make a suite pass. If the project has no tests, say instead how the change was checked.
