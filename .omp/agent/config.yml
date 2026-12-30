@@ -16,10 +16,16 @@ disabledProviders:
 compaction:
   enabled: true
   thresholdPercent: 40
-  remoteEnabled: false
   keepRecentTokens: 20000
   supersedeReads: true
   dropUseless: true
+  methodOrder:
+    - handoff
+    - snapcompact
+    - spotlight
+    - shake
+    - smolscan
+    - soft
 
 tools:
   commands: true
@@ -62,4 +68,3 @@ memory:
 lsp:
   formatOnWrite: true
   diagnosticsOnEdit: true
-
