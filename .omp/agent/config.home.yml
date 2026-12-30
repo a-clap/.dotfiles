@@ -1,12 +1,26 @@
 modelRoles:
-  tiny: openai-codex/gpt-6-luna:medium
-  commit: openai-codex/gpt-6-luna:medium
+  default: deepseek/deepseek-v4.1-flash:high
 
-  smol: openai-codex/gpt-6-luna:medium
-  task: openai-codex/gpt-6-luna:medium
+modelPresets:
+  deepseek_api:
+    defaultThinkingLevel: high
+    modelRoles:
+      default: deepseek/deepseek-v4.1-flash:high
+      task: deepseek/deepseek-v4.1-flash:high
+      smol: deepseek/deepseek-v4.1-flash:low
+      tiny: deepseek/deepseek-v4.1-flash:low
+      plan: deepseek/deepseek-v4.1-flash:max
+      slow: deepseek/deepseek-v4.1-flash:max
+      commit: deepseek/deepseek-v4.1-flash:low
 
-  plan: openai-codex/gpt-6-luna:high
-  default: openai-codex/gpt-6-luna:high
-
-  slow: openai-codex/gpt-6-luna:max
+  deepseek_openrouter:
+    defaultThinkingLevel: high
+    modelRoles:
+      default: openrouter/deepseek/deepseek-v4.1-flash-1214:high
+      task: openrouter/deepseek/deepseek-v4.1-flash-1214:high
+      smol: openrouter/deepseek/deepseek-v4.1-flash-1214:low
+      tiny: openrouter/deepseek/deepseek-v4.1-flash-1214:low
+      plan: openrouter/deepseek/deepseek-v4.1-flash-1214:max
+      slow: openrouter/deepseek/deepseek-v4.1-flash-1214:max
+      commit: openrouter/deepseek/deepseek-v4.1-flash-1214:low
 
