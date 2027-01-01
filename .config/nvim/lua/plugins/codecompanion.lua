@@ -33,6 +33,24 @@ local specs = {
         desc = "Add selection to AI chat",
       },
     },
+    config = function(_, opts)
+      require("codecompanion").setup(opts)
+
+      -- CodeCompanion strips the ACP model description, so pickers only show
+      -- the friendly name. Restore the full model ID (e.g. deepseek/deepseek-v4-flash).
+      local acp = require("codecompanion.acp")
+      if not acp._full_model_ids then
+        local get_models = acp.get_models
+        acp.get_models = function(self)
+          local models = get_models(self)
+          for _, model in ipairs(models and models.availableModels or {}) do
+            model.description = model.modelId
+          end
+          return models
+        end
+        acp._full_model_ids = true
+      end
+    end,
     opts = {
       opts = {
         per_project_config = {
