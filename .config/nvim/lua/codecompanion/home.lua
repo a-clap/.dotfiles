@@ -43,7 +43,7 @@ return {
 
       interactions = {
         chat = {
-          adapter = "codex_openrouter",
+          adapter = "omp",
         },
       },
     },
