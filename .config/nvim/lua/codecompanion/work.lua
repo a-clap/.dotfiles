@@ -16,7 +16,7 @@ return {
 
       interactions = {
         chat = {
-          adapter = "opencode",
+          adapter = "omp",
         },
       },
     },
