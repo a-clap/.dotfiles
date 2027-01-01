@@ -5,6 +5,7 @@ return {
       formatters_by_ft = {
         asm = { "asmfmt" },
         c = { "clang-format" },
+        cmake = { "gersemi" },
         cpp = { "clang-format" },
         go = { "gofumpt", "golines", "goimports-reviser" },
         html = { "prettier" },

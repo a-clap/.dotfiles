@@ -84,6 +84,14 @@ return {
             "--pch-storage=memory",
           },
         },
+        neocmake = {
+          -- neocmakelsp blocks its event loop ~10s at startup while indexing
+          -- system CMake packages; save-time LSP formatting times out during
+          -- that window (and its formatter is a no-op for the repo style).
+          init_options = {
+            format = { enable = false },
+          },
+        },
       },
     },
   },
